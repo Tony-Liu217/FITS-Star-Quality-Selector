@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.build/
+build/
+dist/
+.venv*/
+/_*/
+*.log
+FITS质量报告/
+.fits_quality_history.jsonl
+.fits_sort_history.jsonl
+*.fits
+*.fit
+*.fts
+*.exe
+*.zip
