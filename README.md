@@ -206,7 +206,7 @@ M45_DWARF3_TELE_60s/
 1. 安装 Windows 开源空格预览工具 **[QuickLook](https://github.com/QL-Win/QuickLook)**（可从 Microsoft Store 或 GitHub Releases 安装，确保在系统托盘运行）。
 2. 下载 QuickLook.Plugin.FitsViewer-QuickDelete 的 `.qlplugin` 安装包。[插件 1.3.1 下载页](https://github.com/Tony-Liu217/QuickLook.Plugin.FitsViewer-QuickDelete/releases/tag/1.3.1) · [对应公开源码 `e3bc174`](https://github.com/Tony-Liu217/QuickLook.Plugin.FitsViewer-QuickDelete/tree/e3bc1745d98490c1a769791f54f51552a629eb19)
    - **预览时删除废片**。插件读取完成后会释放 FITS 文件占用。核对资源管理器中选中的文件后，可以在预览打开时用资源管理器的 `Delete` 删除。
-   - **路径兼容性**。插件 1.3.1 仍按 Windows 的系统代码页转换路径。中文及其他非 ASCII 路径（包括含比较符号的目录名）可能无法预览。遇到问题时，可使用仅含 ASCII 字符的路径，分类规则支持手填目录名。
+   - **已修复中文 / 非 ASCII 路径崩溃问题**：原版插件在中文路径下会闪退，本分支已修复，可直接预览本工具生成的 `E_大于等于0.85`、`F_大于等于3.60` 等中文分类子目录。
 3. 在资源管理器中选中下载好的 `.qlplugin` 文件，按 **`Space`（空格键）**，点击弹窗中的 **Click here to install this plugin**。
 4. 右键系统托盘的 QuickLook 图标选择 **Quit** 退出后重新启动 QuickLook，即完成安装。
 
