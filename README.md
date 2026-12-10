@@ -204,16 +204,16 @@ M45_DWARF3_TELE_60s/
 ### 安装步骤
 
 1. 安装 Windows 开源空格预览工具 **[QuickLook](https://github.com/QL-Win/QuickLook)**（可从 Microsoft Store 或 GitHub Releases 安装，确保在系统托盘运行）。
-2. 下载本作者维护的增强版 FITS 预览插件 **[QuickLook.Plugin.FitsViewer-QuickDelete](https://github.com/Tony-Liu217/QuickLook.Plugin.FitsViewer-QuickDelete)**（基于 `siyu6974/QuickLook.Plugin.FitsViewer` 修改，请从该仓库的 [Releases](https://github.com/Tony-Liu217/QuickLook.Plugin.FitsViewer-QuickDelete/releases) 获取 `.qlplugin` 安装包）：
-   - **新增预览时按 `Delete` 一键删除坏帧**：原版插件看图时不能直接删文件，必须退出预览窗口再回资源管理器删除；本分支支持在看清坏帧的瞬间直接按 `Delete` 删掉并切到下一张。
-   - **已修复中文 / 非 ASCII 路径崩溃问题**：原版插件在中文路径下会闪退，本分支已修复，可直接预览本工具生成的 `E_大于等于0.85`、`F_大于等于3.60` 等中文分类子目录。
+2. 下载 QuickLook.Plugin.FitsViewer-QuickDelete 的 `.qlplugin` 安装包。[插件 1.3.1 下载页](https://github.com/Tony-Liu217/QuickLook.Plugin.FitsViewer-QuickDelete/releases/tag/1.3.1) · [对应公开源码 `e3bc174`](https://github.com/Tony-Liu217/QuickLook.Plugin.FitsViewer-QuickDelete/tree/e3bc1745d98490c1a769791f54f51552a629eb19)
+   - **预览时删除废片**。插件读取完成后会释放 FITS 文件占用。核对资源管理器中选中的文件后，可以在预览打开时用资源管理器的 `Delete` 删除。
+   - **路径兼容性**。插件 1.3.1 仍按 Windows 的系统代码页转换路径。中文及其他非 ASCII 路径（包括含比较符号的目录名）可能无法预览。遇到问题时，可使用仅含 ASCII 字符的路径，分类规则支持手填目录名。
 3. 在资源管理器中选中下载好的 `.qlplugin` 文件，按 **`Space`（空格键）**，点击弹窗中的 **Click here to install this plugin**。
 4. 右键系统托盘的 QuickLook 图标选择 **Quit** 退出后重新启动 QuickLook，即完成安装。
 
 ### 推荐协同筛片流程
 
-1. **先用本工具分析并分类**：几十秒内将 100+ 帧打上 `FQ_F..._E..._N...` 标记，并把超标帧分到 `E_大于等于0.85`、`F_大于等于3.60` 等子目录。
-2. **集中复核待剔除目录**：打开 `E_大于等于0.85` 和 `F_大于等于3.60`，选中第一张文件按 **`Space`**（自动去马赛克 + 自动拉伸），用 **`←` / `→`** 方向键快速翻页：
+1. **先用本工具分析并分类**。用 `FQ_F..._E..._N...` 标记素材，将超标帧分到对应的子目录。
+2. **集中复核待剔除目录**。选中第一张文件按 **`Space`**，用 **`←` / `→`** 方向键翻页。
    - 确认是拖线/肥星废片 → 直接按 **`Delete`** 一键删除；
    - 若偶有误杀的可用帧 → 拖回根目录保留。
 3. **抽查根目录边界帧**：在根目录按文件名排序，直接跳到 `F` 最大的末尾几张（如 `F = 3.20–3.59`）按空格快速扫一眼，排查有无飞机/卫星线或边缘模糊帧，有则同样按 `Delete` 删掉。
