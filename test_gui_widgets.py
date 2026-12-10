@@ -27,18 +27,40 @@ def root(tk_session):
         child.destroy()
 
 
+def test_new_rule_defaults_follow_selected_metric(root):
+    dialog = gui.RuleDialog(root)
+    assert dialog.read_rule().metric == 'N'
+    assert dialog.lower.get() == '' and dialog.upper.get() == '150'
+    assert dialog.folder.get() == 'N_＜150'
+    dialog.lower.set('12')
+    dialog.inc_upper.set(True)
+    for metric, expected_upper, expected_folder in [
+        ('E', '0.8', 'E_＜0.80'),
+        ('F', '3.4', 'F_＜3.40'),
+        ('temp', '', 'TEMP_全部'),
+        ('N', '150', 'N_＜150'),
+    ]:
+        dialog.metric.set(next(label for label, key in gui.METRICS.items() if key == metric))
+        assert dialog.lower.get() == ''
+        assert dialog.upper.get() == expected_upper
+        assert not dialog.inc_upper.get()
+        assert dialog.folder.get() == expected_folder
+
+
 def test_editing_threshold_updates_automatic_destination(root):
     dialog = gui.RuleDialog(root, Rule('N', 100, 190, folder='N_100至190', auto_folder=True))
+    assert dialog.lower.get() == '100' and dialog.upper.get() == '190'
+    assert dialog.folder.get() == 'N_≥100_≤190'
     dialog.upper.set('')
     dialog.lower.set('1000')
-    assert dialog.folder.get() == 'N_大于等于1000'
+    assert dialog.folder.get() == 'N_≥1000'
     dialog.inc_lower.set(False)
-    assert dialog.folder.get() == 'N_大于1000'
+    assert dialog.folder.get() == 'N_＞1000'
     dialog.lower.set('invalid')
     assert '有效' in dialog.folder.get()
     dialog.lower.set('2000')
     dialog.save()
-    assert dialog.result.auto_folder and dialog.result.folder == 'N_大于2000'
+    assert dialog.result.auto_folder and dialog.result.folder == 'N_＞2000'
 
 
 def test_custom_name_remains_custom_when_bounds_change(root):
@@ -46,7 +68,7 @@ def test_custom_name_remains_custom_when_bounds_change(root):
     dialog.upper.set('0.9')
     assert dialog.folder.get() == '需要人工回看'
     dialog.auto_folder.set(True)
-    assert dialog.folder.get() == 'E_0.60至0.90'
+    assert dialog.folder.get() == 'E_≥0.60_≤0.90'
     dialog.auto_folder.set(False)
     assert dialog.folder.get() == '需要人工回看'
     dialog.save()
@@ -62,7 +84,7 @@ def test_combination_mode_and_actual_file_states_are_visible(root, monkeypatch, 
     assert 'N → E' in app.layer_hint.get()
     assert app.collect('sort_preview')[3].mode == 'nested'
     source = tmp_path / 'FQ_F003.00_E0.90_N2000__synthetic.fits'
-    target = tmp_path / 'N_大于等于1000' / 'E_大于0.80' / source.name
+    target = tmp_path / 'N_≥1000' / 'E_＞0.80' / source.name
     plan = PlanItem(source, target, 'move', '组合预览')
     app.task = 'sort'
     app.queue.put(('sort_plan', [plan]))

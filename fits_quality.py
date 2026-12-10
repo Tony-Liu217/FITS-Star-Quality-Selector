@@ -31,7 +31,7 @@ import sep
 from scipy.optimize import least_squares
 from scipy.spatial import cKDTree
 
-VERSION = "2.1.0"
+VERSION = "2.11"
 SUFFIXES = (".fits", ".fit", ".fts", ".fits.fz", ".fit.fz", ".fts.fz", ".fits.gz", ".fit.gz", ".fts.gz")
 PREFIX = re.compile(r"^FQ_(?:F\d{3}\.\d{2}_E\d\.\d{2}_N\d{4,}|REVIEW_N\d{4,}|ERROR)__")
 CALIBRATION = re.compile(r"\b(dark|bias|flat|offset|darkflat|flatdark)\b", re.I)

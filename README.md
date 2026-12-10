@@ -13,7 +13,7 @@ A Windows x64 tool for fast astrophotography FITS star-quality measurement (FWHM
 
 **FITS Star Quality Selector** batch-measures raw astrophotography `.fits/.fit/.fts` light frames on CPU (no Python or GPU required), writes `F` (median FWHM in pixels), `E` (median eccentricity), and `N` (valid fitted stars) into each filename (`FQ_F002.26_E0.42_N0200__...`) plus a detailed CSV report, and sorts frames into subfolders using custom `F / E / N / Temperature` rules.
 
-1. Download `FITS-Star-Quality-Selector_v2.1.0_win64_portable.zip` from [Releases](https://github.com/Tony-Liu217/FITS-Star-Quality-Selector/releases) and extract it.
+1. Download the Windows x64 portable ZIP from [the latest release](https://github.com/Tony-Liu217/FITS-Star-Quality-Selector/releases/latest) and extract it.
 2. Double-click `FITS星点筛选器.exe` and select your light-frame folder (originals are never deleted; all renames and moves are reversible).
 3. Click **开始分析并标记** to measure and tag all frames, then configure rules under **分类规则** (for DWARF 3 TELE 60s frames, filtering out `E ≥ 0.85` and `F ≥ 3.60` is a practical starting point), preview, and sort.
 4. Open the sorted folders in Windows File Explorer and pair with [QuickLook](https://github.com/QL-Win/QuickLook) + [QuickLook.Plugin.FitsViewer-QuickDelete](https://github.com/Tony-Liu217/QuickLook.Plugin.FitsViewer-QuickDelete) (`Space` to preview, `←/→` to browse, `Delete` to remove bad frames right inside the preview).
@@ -59,13 +59,10 @@ A Windows x64 tool for fast astrophotography FITS star-quality measurement (FWHM
 
 ## 下载与安装
 
-1. 前往 [GitHub Releases](https://github.com/Tony-Liu217/FITS-Star-Quality-Selector/releases) 下载 `FITS-Star-Quality-Selector_v2.1.0_win64_portable.zip`（包含主程序、快捷 BAT、使用说明及第三方开源许可）。
+1. 从 [GitHub 最新发行版](https://github.com/Tony-Liu217/FITS-Star-Quality-Selector/releases/latest) 下载 Windows x64 便携 ZIP。压缩包包含主程序、快捷 BAT、使用说明和开源许可。
 2. 解压到任意本地目录，双击 `FITS星点筛选器.exe` 即可运行，无需安装 Python，也无需把程序复制到每个照片文件夹。
 
-> **主程序 SHA256 校验（`FITS星点筛选器.exe` v2.1.0）**
-> ```text
-> a2ab33a9253ddfc81b1858e7ee8fc43c395844099af0b37279a4187dae027005
-> ```
+主程序的 SHA-256 记录在便携包内的 `程序校验SHA256.txt` 中。
 
 **首次运行提示**：
 - 单文件便携 EXE 启动时需要先将运行时解压到系统临时目录，首次打开窗口可能需要等待数秒。
@@ -81,6 +78,8 @@ A Windows x64 tool for fast astrophotography FITS star-quality measurement (FWHM
 4. **配置分类规则**：切到「分类规则」，按本批素材分布添加或修改 `E / F / N` 规则。
 5. **先预览、再执行**：点击「**预览分类**」核对每张照片的目标子目录，确认无误后点击「**执行分类**」。
 6. **人工复核**：打开生成的分类子文件夹，配合下方推荐的 QuickLook 插件一键复核并清理坏帧。
+
+添加分类规则时，切换指标会预填对应的上限。离心率 E 为 `0.8`，有效星点数 N 为 `150`，星点大小 F 为 `3.4`。下限默认留空，上限默认不含边界。自动目录名使用 Windows 支持的比较符号，例如 `E_＜0.80` 和 `E_≥0.80`。已保存的阈值和自定义目录名会继续沿用。
 
 ---
 

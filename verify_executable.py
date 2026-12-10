@@ -6,13 +6,13 @@ import shutil
 import subprocess
 import sys
 import time
-from fits_quality import fingerprint
+from fits_quality import VERSION, fingerprint
 from test_fits_quality import star_field, save
 from astropy.io import fits
 import numpy as np
 
 root = Path(__file__).resolve().parent.parent
-exe = root / 'FITS星点筛选器_v2.1' / 'FITS星点筛选器.exe'
+exe = root / f'FITS星点筛选器_v{VERSION}' / 'FITS星点筛选器.exe'
 work = root / 'FITS星点筛选器源码' / '_exe_validation_v21'
 work.mkdir(exist_ok=True)
 samples = sorted((root / '测试Fits文件').glob('*.fits'))

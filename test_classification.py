@@ -317,19 +317,19 @@ def test_temperature_numeric_rules_and_absent_temp(tmp_path):
 
 
 @pytest.mark.parametrize('rule,expected', [
-    (c.Rule('N', lower=1000), 'N_大于等于1000'),
-    (c.Rule('N', upper=1000, include_upper=False), 'N_小于1000'),
-    (c.Rule('N', 100, 190), 'N_100至190'),
-    (c.Rule('N', 100, 190, False, True), 'N_大于100_小于等于190'),
-    (c.Rule('N', 100, 190, True, False), 'N_大于等于100_小于190'),
-    (c.Rule('N', 1000, 1000), 'N_等于1000'),
+    (c.Rule('N', lower=1000), 'N_≥1000'),
+    (c.Rule('N', upper=1000, include_upper=False), 'N_＜1000'),
+    (c.Rule('N', 100, 190), 'N_≥100_≤190'),
+    (c.Rule('N', 100, 190, False, True), 'N_＞100_≤190'),
+    (c.Rule('N', 100, 190, True, False), 'N_≥100_＜190'),
+    (c.Rule('N', 1000, 1000), 'N_＝1000'),
     (c.Rule('N'), 'N_全部'),
-    (c.Rule('E', .8, 1, False, True), 'E_大于0.80'),
-    (c.Rule('E', .6, .8), 'E_0.60至0.80'),
-    (c.Rule('E', upper=.605), 'E_小于等于0.605'),
-    (c.Rule('F', upper=3), 'F_小于等于3.00'),
-    (c.Rule('F', upper=.0000001), 'F_小于等于0.0000001'),
-    (c.Rule('temp', -10.5, 0, True, False), 'TEMP_大于等于-10.5_小于0'),
+    (c.Rule('E', .8, 1, False, True), 'E_＞0.80'),
+    (c.Rule('E', .6, .8), 'E_≥0.60_≤0.80'),
+    (c.Rule('E', upper=.605), 'E_≤0.605'),
+    (c.Rule('F', upper=3), 'F_≤3.00'),
+    (c.Rule('F', upper=.0000001), 'F_≤0.0000001'),
+    (c.Rule('temp', -10.5, 0, True, False), 'TEMP_≥-10.5_＜0'),
 ])
 def test_automatic_folder_describes_exact_interval(rule, expected):
     assert c.automatic_folder(rule) == expected
@@ -341,7 +341,7 @@ def test_auto_folder_tracks_thresholds_but_custom_folder_is_preserved(tmp_path):
     rule = c.Rule('N', 100, 190, folder='N_100至190', auto_folder=True)
     rule.lower, rule.upper = 1000, 2000
     plan = c.plan_sort(tmp_path, c.SortSettings([rule]))
-    assert plan[0].target.parent.name == 'N_1000至2000'
+    assert plan[0].target.parent.name == 'N_≥1000_≤2000'
     rule.auto_folder = False
     rule.folder = '我选的照片'
     assert c.plan_sort(tmp_path, c.SortSettings([rule]))[0].target.parent.name == '我选的照片'
@@ -352,7 +352,7 @@ def test_auto_folder_tracks_thresholds_but_custom_folder_is_preserved(tmp_path):
 def test_auto_folder_ignores_old_label_and_rejects_unrepresentable_name():
     rule = c.Rule('N', lower=1000, folder='../unused legacy text', auto_folder=True)
     c.validate_settings(c.SortSettings([rule]))
-    assert c.rule_folder(rule) == 'N_大于等于1000'
+    assert c.rule_folder(rule) == 'N_≥1000'
     with pytest.raises(ValueError):
         c.validate_settings(c.SortSettings([c.Rule('F', upper=1e-300, auto_folder=True)]))
     with pytest.raises(ValueError):
@@ -380,10 +380,10 @@ def test_nested_cross_product_and_undo_preserve_every_photo(tmp_path):
     plan = c.plan_sort(tmp_path, settings)
     destinations = {(p.metrics['N'], p.metrics['E']): p.target.relative_to(tmp_path).parts[:-1] for p in plan}
     assert destinations == {
-        (999, .79): ('N_小于1000', 'E_0.60至0.80', 'TEMP_26'),
-        (1000, .80): ('N_大于等于1000', 'E_0.60至0.80', 'TEMP_26'),
-        (2000, .81): ('N_大于等于1000', 'E_大于0.80', 'TEMP_26'),
-        (800, .90): ('N_小于1000', 'E_大于0.80', 'TEMP_26'),
+        (999, .79): ('N_＜1000', 'E_≥0.60_≤0.80', 'TEMP_26'),
+        (1000, .80): ('N_≥1000', 'E_≥0.60_≤0.80', 'TEMP_26'),
+        (2000, .81): ('N_≥1000', 'E_＞0.80', 'TEMP_26'),
+        (800, .90): ('N_＜1000', 'E_＞0.80', 'TEMP_26'),
     }
     assert c.execute_plan(tmp_path, plan, quiet)['moved'] == 4
     assert c.undo_sort(tmp_path, quiet)['restored'] == 4
@@ -396,7 +396,7 @@ def test_nested_hierarchy_uses_first_metric_occurrence_and_first_match(tmp_path)
     settings.rules.insert(0, c.Rule('E', .7, .9, folder='优先的 E 档'))
     settings.rules.append(c.Rule('N', 1000, 3000, folder='不重复匹配 N'))
     item = c.plan_sort(tmp_path, settings)[0]
-    assert item.target.relative_to(tmp_path).parts[:-1] == ('优先的 E 档', 'N_大于等于1000')
+    assert item.target.relative_to(tmp_path).parts[:-1] == ('优先的 E 档', 'N_≥1000')
     assert 'E 匹配第 1 条' in item.reason and 'N 匹配第 2 条' in item.reason
     settings.mode = 'priority'
     assert c.plan_sort(tmp_path, settings)[0].target.parent.name == '优先的 E 档'
@@ -409,7 +409,7 @@ def test_nested_unmatched_and_unknown_metrics_remain_distinguishable(tmp_path):
     settings = nested_settings()
     settings.rules.append(c.Rule('temp', upper=0, folder='低温'))
     plans = {p.source: p for p in c.plan_sort(tmp_path, settings)}
-    assert plans[known].target.relative_to(tmp_path).parts[:-1] == ('N_大于等于1000', 'E_未命中', 'TEMP_未命中')
+    assert plans[known].target.relative_to(tmp_path).parts[:-1] == ('N_≥1000', 'E_未命中', 'TEMP_未命中')
     assert plans[unknown].target.relative_to(tmp_path).parts[:-1] == ('N_无指标', 'E_无指标', '低温')
     assert 'E 未命中' in plans[known].reason and 'E 无指标' in plans[unknown].reason
 

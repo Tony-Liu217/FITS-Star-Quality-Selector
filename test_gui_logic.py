@@ -54,10 +54,10 @@ def test_old_default_name_migrates_using_changed_thresholds_without_changing_rou
     restored = gl.restore_sort_settings(old)
     assert restored.mode == 'priority'
     assert all(rule.auto_folder for rule in restored.rules)
-    assert rule_folder(restored.rules[0]) == 'N_大于等于1000'
+    assert rule_folder(restored.rules[0]) == 'N_≥1000'
     assert '0.70' in rule_folder(restored.rules[1]) and '0.90' in rule_folder(restored.rules[1])
     restored.rules[0].lower = 1500
-    assert rule_folder(restored.rules[0]) == 'N_大于等于1500'
+    assert rule_folder(restored.rules[0]) == 'N_≥1500'
     assert 'auto_folder' not in old['rules'][0]  # Loading must not mutate stored input.
 
 

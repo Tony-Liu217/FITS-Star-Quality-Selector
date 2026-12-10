@@ -11,6 +11,7 @@ import threading
 import time
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
+import webbrowser
 
 from classification import Rule, SortSettings, validate_settings, automatic_folder, rule_folder
 from cpu_parallel import available_cpus, available_memory, ProcessingCancelled
@@ -20,7 +21,9 @@ from gui_logic import (default_rules, load_preferences, save_preferences,
 
 PROFILES = {'均衡自动': 'balanced', '高性能自动': 'performance', '自定义并发': 'custom'}
 METRICS = {'E · 离心率': 'E', 'N · 有效测量星数': 'N', 'F · 星点大小': 'F', '温度 · °C': 'temp'}
+DEFAULT_RULE_UPPER = {'E': 0.8, 'N': 150, 'F': 3.4}
 SORT_MODES = {'优先级分类（首条命中）': 'priority', '组合分类（按指标逐层）': 'nested'}
+REPOSITORY_URL = 'https://github.com/Tony-Liu217/FITS-Star-Quality-Selector'
 
 
 def number(value):
@@ -36,11 +39,12 @@ def rule_text(rule):
 class RuleDialog(tk.Toplevel):
     def __init__(self, parent, rule=None):
         super().__init__(parent)
+        is_new_rule = rule is None
         self.title('编辑分类规则' if rule else '添加分类规则')
         self.resizable(False, False)
         self.transient(parent)
         self.result = None
-        rule = rule or Rule('N', None, 1000, True, False, auto_folder=True)
+        rule = rule or Rule('N', upper=DEFAULT_RULE_UPPER['N'], include_upper=False, auto_folder=True)
         self.metric = tk.StringVar(value=next((k for k, v in METRICS.items() if v == rule.metric), 'N · 有效测量星数'))
         self.lower = tk.StringVar(value=number(rule.lower))
         self.upper = tk.StringVar(value=number(rule.upper))
@@ -70,7 +74,8 @@ class RuleDialog(tk.Toplevel):
         ttk.Button(bar, text='保存规则', command=self.save, style='Accent.TButton').pack(side='left')
         self.bind('<Escape>', lambda _: self.destroy())
         self.bind('<Return>', lambda _: self.save())
-        for variable in (self.metric, self.lower, self.upper, self.inc_lower, self.inc_upper, self.auto_folder):
+        self.metric.trace_add('write', self.apply_metric_defaults if is_new_rule else self.update_folder)
+        for variable in (self.lower, self.upper, self.inc_lower, self.inc_upper, self.auto_folder):
             variable.trace_add('write', self.update_folder)
         self.update_folder()
         self.update_idletasks()
@@ -79,6 +84,12 @@ class RuleDialog(tk.Toplevel):
         self.geometry(f'+{x}+{y}')
         self.grab_set()
         self.focus_set()
+
+    def apply_metric_defaults(self, *_):
+        self.lower.set('')
+        self.upper.set(number(DEFAULT_RULE_UPPER.get(METRICS[self.metric.get()])))
+        self.inc_lower.set(True)
+        self.inc_upper.set(False)
 
     def read_rule(self):
         return Rule(METRICS[self.metric.get()],
@@ -166,6 +177,7 @@ class FitsApp:
         style.configure('Subtitle.TLabel', foreground='#bcd4e5', background='#122a40')
         style.configure('Header.TFrame', background='#122a40')
         style.configure('TButton', padding=(12, 7))
+        style.configure('Footer.TButton', padding=(8, 3), font=('Microsoft YaHei UI', 9))
         style.configure('Accent.TButton', background='#087e8b', foreground='white')
         style.map('Accent.TButton', background=[('active', '#096773'), ('disabled', '#9db3be')])
         style.configure('TNotebook', tabmargins=(0, 4, 0, 0))
@@ -216,6 +228,15 @@ class FitsApp:
         ttk.Label(bottom, textvariable=self.status, style='Hint.TLabel').pack(fill='x', pady=(10, 4))
         self.progressbar = ttk.Progressbar(bottom, mode='determinate')
         self.progressbar.pack(fill='x')
+        credits = ttk.Frame(bottom)
+        credits.pack(fill='x', pady=(8, 0))
+        ttk.Label(credits, text='作者 @Chen', style='Hint.TLabel').pack(side='left')
+        links = ttk.Frame(credits)
+        links.pack(side='right')
+        ttk.Button(links, text='GitHub 仓库', style='Footer.TButton', cursor='hand2',
+                   command=lambda: webbrowser.open(REPOSITORY_URL)).pack(side='left', padx=(0, 8))
+        ttk.Button(links, text='遇到问题？到仓库反馈', style='Footer.TButton', cursor='hand2',
+                   command=lambda: webbrowser.open(f'{REPOSITORY_URL}/issues')).pack(side='left')
         self.tabs.pack(fill='both', expand=True)
 
     def scroll_page(self):

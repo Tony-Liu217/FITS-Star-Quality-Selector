@@ -98,19 +98,18 @@ def automatic_folder(rule: Rule) -> str:
     low = _boundary_text(lower, metric) if lower is not None else None
     high = _boundary_text(upper, metric) if upper is not None else None
     if lower is not None and lower == upper and rule.include_lower and rule.include_upper:
-        return f'{prefix}_等于{low}'
+        return f'{prefix}_＝{low}'
     # Valid eccentricity can never exceed 1. Keep the common E > 0.8 name short.
     if metric == 'E' and lower is not None and upper == 1 and rule.include_upper:
         upper, high = None, None
     if lower is None and upper is None:
         return f'{prefix}_全部'
-    if lower is not None and upper is not None and rule.include_lower and rule.include_upper:
-        return f'{prefix}_{low}至{high}'
+    # Windows reserves ASCII angle brackets in file names.
     components = []
     if lower is not None:
-        components.append(('大于等于' if rule.include_lower else '大于') + low)
+        components.append(('≥' if rule.include_lower else '＞') + low)
     if upper is not None:
-        components.append(('小于等于' if rule.include_upper else '小于') + high)
+        components.append(('≤' if rule.include_upper else '＜') + high)
     return prefix + '_' + '_'.join(components)
 
 
