@@ -13,7 +13,7 @@ A Windows x64 tool for fast astrophotography FITS star-quality measurement (FWHM
 
 **FITS Star Quality Selector** batch-measures raw astrophotography `.fits/.fit/.fts` light frames on CPU (no Python or GPU required), writes `F` (median FWHM in pixels), `E` (median eccentricity), and `N` (valid fitted stars) into each filename (`FQ_F002.26_E0.42_N0200__...`) plus a detailed CSV report, and sorts frames into subfolders using custom `F / E / N / Temperature` rules.
 
-1. Download the Windows x64 portable ZIP from [the latest release](https://github.com/Tony-Liu217/FITS-Star-Quality-Selector/releases/latest) and extract it.
+1. Download either `*_WithQuickLook_Bundle.zip` (**recommended all-in-one**: main app ZIP + QuickLook 4.6.0 system installer + QuickDelete 1.3.1 FITS plugin + install guide) or `*_Standalone.zip` (main app only) from [the latest release](https://github.com/Tony-Liu217/FITS-Star-Quality-Selector/releases/latest) and extract it.
 2. Double-click `FITS星点筛选器.exe` and select your light-frame folder (originals are never deleted; all renames and moves are reversible).
 3. Click **开始分析并标记** to measure and tag all frames, then configure rules under **分类规则** (for DWARF 3 TELE 60s frames, filtering out `E ≥ 0.85` and `F ≥ 3.60` is a practical starting point), preview, and sort.
 4. Open the sorted folders in Windows File Explorer and pair with [QuickLook](https://github.com/QL-Win/QuickLook) + [QuickLook.Plugin.FitsViewer-QuickDelete](https://github.com/Tony-Liu217/QuickLook.Plugin.FitsViewer-QuickDelete) (`Space` to preview, `←/→` to browse, `Delete` to remove bad frames right inside the preview).
@@ -59,10 +59,12 @@ A Windows x64 tool for fast astrophotography FITS star-quality measurement (FWHM
 
 ## 下载与安装
 
-1. 从 [GitHub 最新发行版](https://github.com/Tony-Liu217/FITS-Star-Quality-Selector/releases/latest) 下载 Windows x64 便携 ZIP。压缩包包含主程序、快捷 BAT、使用说明和开源许可。
-2. 解压到任意本地目录，双击 `FITS星点筛选器.exe` 即可运行，无需安装 Python，也无需把程序复制到每个照片文件夹。
+1. 前往 [GitHub 最新发行版](https://github.com/Tony-Liu217/FITS-Star-Quality-Selector/releases/latest)，按需二选一下载：
+   - **完整套装版（推荐新手）**：`FITS-Star-Quality-Selector_v2.11_win64_WithQuickLook_Bundle.zip` —— 内含纯主程序 ZIP + QuickLook 4.6.0 官方系统安装版（支持开机自启）+ 魔改 FITS 预览插件 `QuickDelete 1.3.1` + 简洁纯安装指南 PDF + 开源协议声明。
+   - **纯主程序版**：`FITS-Star-Quality-Selector_v2.11_win64_Standalone.zip` —— 仅含 `FITS星点筛选器.exe`、安装指南 PDF 与必要开源协议声明（适合已装好 QuickLook 或只需主程序的用户）。
+2. 解压到任意本地目录，按包内《安装指南.pdf》步骤操作（纯主程序双击 `FITS星点筛选器.exe` 即可运行，无需安装 Python）。
 
-主程序的 SHA-256 记录在便携包内的 `程序校验SHA256.txt` 中。
+所有发行文件与主程序的 SHA-256 校验值见 Release 附件 `SHA256SUMS.txt` 及包内 `开源协议与版权声明/开源协议与免责声明.txt`。
 
 **首次运行提示**：
 - 单文件便携 EXE 启动时需要先将运行时解压到系统临时目录，首次打开窗口可能需要等待数秒。

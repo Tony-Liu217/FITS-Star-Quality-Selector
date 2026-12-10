@@ -1,0 +1,245 @@
+% !TEX program = xelatex
+\documentclass[10.5pt,a4paper]{article}
+
+\usepackage[
+  a4paper,
+  left=16mm,
+  right=16mm,
+  top=16mm,
+  bottom=16mm,
+  headheight=13pt,
+  headsep=5pt,
+  footskip=8mm
+]{geometry}
+
+\usepackage{fontspec}
+\usepackage{xeCJK}
+\setmainfont[BoldFont=Microsoft YaHei Bold]{Microsoft YaHei}
+\setsansfont[BoldFont=Microsoft YaHei Bold]{Microsoft YaHei}
+\setmonofont{Consolas}
+\setCJKmainfont[BoldFont=Microsoft YaHei Bold]{Microsoft YaHei}
+\setCJKsansfont[BoldFont=Microsoft YaHei Bold]{Microsoft YaHei}
+\setCJKmonofont{Microsoft YaHei}
+\XeTeXlinebreaklocale "zh"
+\XeTeXlinebreakskip = 0pt plus 1pt
+
+\usepackage{xcolor}
+\definecolor{navy}{HTML}{122A40}
+\definecolor{teal}{HTML}{087E8B}
+\definecolor{tealdark}{HTML}{065F69}
+\definecolor{tealbg}{HTML}{EDF8F9}
+\definecolor{slatebg}{HTML}{F4F7FA}
+\definecolor{textdark}{HTML}{1E293B}
+\definecolor{textmuted}{HTML}{52677A}
+\definecolor{bordergray}{HTML}{CBD5E1}
+\definecolor{amber}{HTML}{D97706}
+\definecolor{amberbg}{HTML}{FFFBEB}
+\definecolor{redaccent}{HTML}{DC2626}
+\definecolor{greenaccent}{HTML}{059669}
+\definecolor{greenbg}{HTML}{ECFDF5}
+\definecolor{skyurl}{HTML}{7DD3FC}
+
+\usepackage{graphicx}
+\graphicspath{{images/}}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usepackage[most]{tcolorbox}
+\usepackage{enumitem}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  urlcolor=teal,
+  linkcolor=teal,
+  pdftitle={FITS 星点筛选器 v2.11 · 纯安装指南},
+  pdfauthor={Tony-Liu217}
+}
+
+\linespread{1.28}\selectfont
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\color{textdark}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\fontsize{8.5}{10}\selectfont\color{textmuted}\textbf{FITS 星点筛选器 v2.11} · 安装指南}
+\fancyhead[R]{\fontsize{8.5}{10}\selectfont\color{textmuted}Windows x64 完整安装步骤}
+\fancyfoot[L]{\fontsize{8.5}{10}\selectfont\color{textmuted}完整使用教程与开源代码见 GitHub 仓库}
+\fancyfoot[R]{\fontsize{8.5}{10}\selectfont\color{textmuted}第 \thepage\ 页 / 共 \pageref{LastPage} 页}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{bordergray}\leaders\hrule height \headrulewidth\hfill}}
+\renewcommand{\footrulewidth}{0pt}
+
+\newcommand{\stephead}[2]{%
+  \vspace{5pt}%
+  \noindent
+  \begin{tikzpicture}[baseline=(T.base)]
+    \node[fill=teal, rounded corners=2.5pt, text=white, font=\bfseries\small, inner xsep=6.5pt, inner ysep=2.5pt] (N) {#1};
+    \node[right=6pt of N, anchor=west, font=\large\bfseries, text=navy] (T) {#2};
+  \end{tikzpicture}\par
+  \vspace{2pt}
+  {\color{bordergray}\hrule height 0.5pt}
+  \vspace{4pt}
+}
+
+\newcommand{\keycap}[2][teal]{%
+  \tikz[baseline=(X.base)]{\node[fill=#1!14, draw=#1!50, rounded corners=2.5pt, inner xsep=4.5pt, inner ysep=1.2pt, text=#1!90!black, font=\bfseries\footnotesize] (X) {#2};}%
+}
+
+\newtcolorbox{warnbox}[2][]{
+  enhanced, colback=amberbg, colframe=amber,
+  leftrule=3.5pt, rightrule=0.5pt, toprule=0.5pt, bottomrule=0.5pt,
+  arc=3pt, left=8pt, right=8pt, top=5pt, bottom=5pt,
+  fonttitle=\bfseries\small\color{amber!85!black}, coltitle=amber!85!black,
+  attach title to upper={\par\vspace{1.5pt}}, title={#2}, #1
+}
+
+\newtcolorbox{okbox}[2][]{
+  enhanced, colback=greenbg, colframe=greenaccent,
+  leftrule=3.5pt, rightrule=0.5pt, toprule=0.5pt, bottomrule=0.5pt,
+  arc=3pt, left=8pt, right=8pt, top=5pt, bottom=5pt,
+  fonttitle=\bfseries\small\color{greenaccent!85!black}, coltitle=greenaccent!85!black,
+  attach title to upper={\par\vspace{1.5pt}}, title={#2}, #1
+}
+
+\setlist[itemize]{leftmargin=1.45em, itemsep=2pt, topsep=2pt, parsep=0pt}
+\setlist[enumerate]{leftmargin=1.65em, itemsep=2.5pt, topsep=2pt, parsep=0pt}
+
+\begin{document}
+\thispagestyle{empty}
+
+% =========================================================================
+% 第 1 页：清单 + 第 1 步（主程序启动）
+% =========================================================================
+\begin{tikzpicture}
+  \node[fill=navy, rounded corners=6pt, minimum width=\textwidth, minimum height=2.55cm, anchor=north west, inner sep=0pt] (h) at (0,0) {};
+  \fill[teal, rounded corners=2pt] ($(h.south west)$) rectangle ($(h.south east)+(0,0.14cm)$);
+  \node[anchor=north west, fill=teal, rounded corners=2.5pt, text=white, font=\bfseries\footnotesize, inner xsep=7pt, inner ysep=2.5pt] (t) at ($(h.north west)+(0.6cm,-0.38cm)$) {Windows x64 · 纯安装指南 · v2.11};
+  \node[anchor=north west, text=white, font=\fontsize{19}{22}\selectfont\bfseries] (ti) at ($(t.south west)+(0,-0.22cm)$) {FITS 星点筛选器 + QuickLook 套装安装指南};
+  \node[anchor=north west, text=white!85!teal, font=\small] at ($(ti.south west)+(0,-0.12cm)$) {按顺序 3 步完成安装：主程序解压即用 $\longrightarrow$ QuickLook 系统安装（开机自启） $\longrightarrow$ 空格装入魔改 FITS 插件};
+\end{tikzpicture}
+
+\vspace{5pt}
+\stephead{文件清单}{压缩包内各项文件说明}
+
+\begin{tcolorbox}[enhanced, colback=slatebg, colframe=bordergray, boxrule=0.6pt, arc=4pt, left=6pt, right=6pt, top=5pt, bottom=5pt]
+\footnotesize
+\renewcommand{\arraystretch}{1.28}
+\begin{tabularx}{\linewidth}{@{}l X@{}}
+  \textbf{\color{navy}01\_主程序\_FITS星点筛选器\_v2.11.zip} & 纯主程序压缩包（内含绿色单文件 \texttt{FITS星点筛选器.exe}，无需安装 Python）。\textit{若您下载的是「纯主程序版」，解压后仅包含此程序，完成第 1 步即可使用。} \\
+  \textbf{\color{navy}02\_QuickLook安装程序\_4.6.0.exe} & QuickLook 4.6.0 官方系统安装版，安装后支持「开机自启」，随时按空格键预览文件。 \\
+  \textbf{\color{navy}03\_魔改FITS预览插件\_QuickDelete\_1.3.1.qlplugin} & 魔改 FITS 预览插件（自动拉伸 + 中文路径支持 + \textbf{预览时按 Delete 一键删废片}）。 \\
+  \textbf{\color{navy}04\_开源协议与版权声明/} & 主程序（GPL-3.0）、QuickLook（GPL-3.0）、FITS 插件（LGPL-2.1）及第三方依赖声明。 \\
+\end{tabularx}
+\end{tcolorbox}
+
+\stephead{第 1 步}{解压并启动主程序（FITS 星点筛选器 v2.11）}
+
+\begin{enumerate}
+  \item 右键 \textbf{\texttt{01\_主程序\_FITS星点筛选器\_v2.11.zip}}，选择「\textbf{全部解压缩}」到任意普通文件夹（例如 \texttt{D:\textbackslash AstroTools\textbackslash}）。\textcolor{redaccent}{\textbf{请勿在压缩包预览窗口里直接双击 EXE！}}
+  \item 打开解压后的文件夹，直接双击 \textbf{\texttt{FITS星点筛选器.exe}} 即可启动，无需安装 Python 或配置显卡驱动。
+\end{enumerate}
+
+\begin{warnbox}{首次启动遇到以下两种现象完全正常}
+\footnotesize
+\textbf{① 双击后等待 5--10 秒才出现窗口}：单文件绿色程序首次运行会先解压内置运行环境到临时目录，请稍等片刻。\par\vspace{1.5pt}
+\textbf{② 弹出蓝色提示「Windows 已保护你的电脑」（SmartScreen）}：因个人开源免费工具未购买商业签名证书。请点击弹窗中的 \keycap[amber]{更多信息}，再点击下方出现的 \keycap[amber]{仍要运行} 即可正常打开。
+\end{warnbox}
+
+\vspace{4pt}
+\begin{tcolorbox}[
+  enhanced, colback=white, colframe=bordergray, boxrule=0.7pt, arc=4pt,
+  left=4pt, right=4pt, top=4pt, bottom=4pt,
+  attach boxed title to bottom center,
+  boxed title style={colback=slatebg, colframe=bordergray, boxrule=0.5pt, arc=3pt, top=1.5pt, bottom=1.5pt, left=8pt, right=8pt},
+  fonttitle=\footnotesize\color{textmuted},
+  title={出现此界面即表示主程序运行正常（点击「选择文件夹…」选中照片目录即可开始筛选）}
+]
+  \centering
+  \includegraphics[width=0.71\textwidth]{01_analysis_settings.png}
+\end{tcolorbox}
+
+% =========================================================================
+% 第 2 页：第 2 步 QuickLook 安装与自启 + 第 3 步插件安装 + 验证与排错
+% =========================================================================
+\newpage
+\stephead{第 2 步}{安装 QuickLook 4.6.0 到系统并开启「开机自启」}
+
+\begin{enumerate}
+  \item \textbf{如果电脑之前装过旧版或微软商店版 QuickLook}，建议先卸载并关闭旧版，避免双版本冲突。
+  \item 双击 \textbf{\texttt{02\_QuickLook安装程序\_4.6.0.exe}}，按安装向导一路点击「\textbf{下一步 / Next}」完成系统安装。
+  \item 安装完成后启动 QuickLook。此时桌面右下角\textbf{系统托盘}（若被折叠，点击任务栏右侧的 \keycap[navy]{$\wedge$} 箭头展开）会出现 QuickLook 的放大镜图标。
+  \item \textbf{开启开机自启}：右键点击托盘里的 QuickLook 图标，勾选「\textbf{开机自启 / Run at Startup}」。勾选后每次开机自动静默后台运行，随时按空格键即可秒看图片。
+\end{enumerate}
+
+\vspace{3pt}
+\stephead{第 3 步}{安装魔改版 FITS 预览插件（QuickDelete 1.3.1）}
+
+\begin{enumerate}
+  \item 确认 QuickLook 正在桌面右下角系统托盘运行。\textcolor{redaccent}{\textbf{注意：\texttt{.qlplugin} 插件文件不要解压！}}
+  \item 在 Windows 文件资源管理器中，\textbf{单击选中} \textbf{\texttt{03\_魔改FITS预览插件\_QuickDelete\_1.3.1.qlplugin}}，然后按一下键盘上的 \keycap{Space（空格键）}。
+  \item 弹出 QuickLook 预览窗后，点击窗口中央的 \keycap{Click here to install this plugin / 点击此处安装此插件}，等待提示安装完成。
+  \item \textcolor{redaccent}{\textbf{必须重启 QuickLook 插件才会生效}}：右键右下角托盘里的 QuickLook 图标 $\longrightarrow$ 点击「\textbf{退出 / Quit}」 $\longrightarrow$ 再从 Windows 开始菜单重新打开 QuickLook！
+\end{enumerate}
+
+\vspace{4pt}
+\begin{tcolorbox}[enhanced, colback=navy!5, colframe=navy!25, boxrule=0.7pt, arc=4pt, left=6pt, right=6pt, top=6pt, bottom=6pt]
+  \centering
+  {\footnotesize\bfseries\color{navy} 插件安装四步速记}\par\vspace{4pt}
+  \begin{tikzpicture}[
+    b/.style={draw=teal!70, fill=white, rounded corners=3.5pt, minimum width=3.45cm, minimum height=0.95cm, align=center, font=\scriptsize},
+    a/.style={-{Stealth[length=2mm]}, thick, color=teal}
+  ]
+    \node[b] (n1) {\textbf{\color{teal}① 单击选中插件}\\不要解压 .qlplugin};
+    \node[b, right=0.42cm of n1] (n2) {\textbf{\color{teal}② 按空格键}\\弹出 QuickLook 窗口};
+    \node[b, right=0.42cm of n2] (n3) {\textbf{\color{teal}③ 点击安装按钮}\\等待提示安装完成};
+    \node[b, right=0.42cm of n3] (n4) {\textbf{\color{redaccent}④ 托盘退出并重启}\\右键 Quit 后重新打开};
+    \draw[a] (n1) -- (n2);
+    \draw[a] (n2) -- (n3);
+    \draw[a] (n3) -- (n4);
+  \end{tikzpicture}
+\end{tcolorbox}
+
+\vspace{4pt}
+\stephead{验收测试}{10 秒确认一切就绪}
+
+\begin{okbox}{验证 FITS 空格预览与一键 Delete 删片（请先用照片副本测试！）}
+\footnotesize
+\begin{enumerate}[itemsep=2pt]
+  \item 在资源管理器里打开任意含 \texttt{.fits / .fit / .fts} 文件的文件夹，单击选中一张照片按 \keycap[greenaccent]{Space（空格键）}。
+  \item 若立刻弹出\textbf{自动去马赛克并拉伸后的星空图}，说明插件已正常工作。
+  \item 按 \keycap[greenaccent]{$\leftarrow$ / $\rightarrow$} 方向键切换上下张；图像加载完成后，直接在资源管理器中按 \keycap[greenaccent]{Delete} 键即可删除当前选中的废片，\textbf{无需先关闭预览窗口}！
+  \item \textit{安全提示：Delete 操作会作用于资源管理器中当前选中的全部文件，是否进入回收站取决于您的 Windows 设置与磁盘位置。}
+\end{enumerate}
+\end{okbox}
+
+\vspace{4pt}
+\stephead{常见安装问题}{3 秒排错}
+
+\begin{tcolorbox}[enhanced, colback=slatebg, colframe=bordergray, boxrule=0.6pt, arc=4pt, left=8pt, right=8pt, top=5pt, bottom=5pt]
+\footnotesize
+\textbf{\color{navy}Q1：选中 \texttt{.qlplugin} 按空格键没弹出安装窗口？}\\
+先看桌面右下角托盘里 QuickLook 是否在运行；若被误关，请从开始菜单打开 QuickLook 后再试。\par\vspace{2.5pt}
+\textbf{\color{navy}Q2：插件明明提示安装成功了，但看 \texttt{.fits} 文件时还是只显示文件大小和图标，不出星图？}\\
+99\% 是忘了重启 QuickLook！请务必右键托盘图标选「\textbf{Quit / 退出}」彻底关闭后，再重新启动 QuickLook。\par\vspace{2.5pt}
+\textbf{\color{navy}Q3：打开主程序后不知道参数和分类规则怎么填？}\\
+详细图解教程与 DWARF 3 实拍案例请查看项目主页文档（下附链接）。
+\end{tcolorbox}
+
+\vspace{4pt}
+\begingroup
+\hypersetup{urlcolor=skyurl}
+\begin{tcolorbox}[enhanced, colback=navy, colframe=teal, boxrule=1pt, arc=4pt, left=9pt, right=9pt, top=5.5pt, bottom=5.5pt]
+  \raggedright\footnotesize\color{white!92}
+  {\bfseries\color{white} 项目主页、使用教程与开源源码地址（完整声明见 \texttt{04\_开源协议与版权声明/}）：}\par\vspace{2pt}
+  \textbf{主程序（GPL-3.0）}：\url{https://github.com/Tony-Liu217/FITS-Star-Quality-Selector}\par\vspace{1pt}
+  \textbf{魔改 FITS 插件（LGPL-2.1）}：\url{https://github.com/Tony-Liu217/QuickLook.Plugin.FitsViewer-QuickDelete}\par\vspace{1pt}
+  \textbf{QuickLook 本体 4.6.0（GPL-3.0）}：\url{https://github.com/QL-Win/QuickLook/releases/tag/4.6.0}
+\end{tcolorbox}
+\endgroup
+
+\end{document}
