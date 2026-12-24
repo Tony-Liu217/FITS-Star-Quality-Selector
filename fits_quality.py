@@ -31,10 +31,11 @@ import sep
 from scipy.optimize import least_squares
 from scipy.spatial import cKDTree
 
-VERSION = "2.11"
+VERSION = "2.12"
 SUFFIXES = (".fits", ".fit", ".fts", ".fits.fz", ".fit.fz", ".fts.fz", ".fits.gz", ".fit.gz", ".fts.gz")
 PREFIX = re.compile(r"^FQ_(?:F\d{3}\.\d{2}_E\d\.\d{2}_N\d{4,}|REVIEW_N\d{4,}|ERROR)__")
 CALIBRATION = re.compile(r"\b(dark|bias|flat|offset|darkflat|flatdark)\b", re.I)
+BAYER_PATTERNS = ("RGGB", "BGGR", "GRBG", "GBRG")
 
 
 @dataclass
@@ -109,6 +110,12 @@ def _saturation(header, override):
     return math.inf
 
 
+def bayer_pattern(header, cfa):
+    if cfa == "auto":
+        return str(header.get("BAYERPAT", "")).strip().upper()
+    return cfa.upper()
+
+
 def read_image(path: Path, config: Config):
     # memmap=False handles unsigned/scaled FITS correctly; never open in update mode.
     with fits.open(path, mode="readonly", memmap=False) as hdus:
@@ -139,11 +146,10 @@ def read_image(path: Path, config: Config):
                     raise ValueError(f"不支持多帧或多通道数据立方体 {data.shape}")
                 mode, pattern = "RGB-G", ""
             elif data.ndim == 2:
-                pattern = (str(header.get("BAYERPAT", "")).strip().upper()
-                           if config.cfa == "auto" else config.cfa.upper())
+                pattern = bayer_pattern(header, config.cfa)
                 if pattern == "NONE":
                     pattern = ""
-                if pattern and pattern not in ("RGGB", "BGGR", "GRBG", "GBRG"):
+                if pattern and pattern not in BAYER_PATTERNS:
                     raise ValueError(f"未知拜耳阵列 {pattern}；可用 --cfa 指定")
                 mode = f"CFA-{pattern}-G" if pattern else "MONO"
             else:
@@ -174,6 +180,20 @@ def _gaussian(p, x, y):
     dx, dy = (x - cx) / sx, (y - cy) / sy
     q = (dx * dx + dy * dy - 2 * rho * dx * dy) / (1 - rho * rho)
     return amp * np.exp(-0.5 * q) + bg + bx * x + by * y
+
+
+def _gaussian_jacobian(p, x, y):
+    amp, cx, cy, sx, sy, rho, _, _, _ = p
+    dx, dy = (x - cx) / sx, (y - cy) / sy
+    denom = 1 - rho * rho
+    q = (dx * dx + dy * dy - 2 * rho * dx * dy) / denom
+    exponential = np.exp(-0.5 * q)
+    scaled = amp * exponential / denom
+    center_x = scaled * (dx - rho * dy) / sx
+    center_y = scaled * (dy - rho * dx) / sy
+    return np.column_stack((exponential, center_x, center_y,
+                            center_x * dx, center_y * dy,
+                            scaled * (dx * dy - rho * q), np.ones_like(exponential), x, y))
 
 
 def fit_star(raw, x, y, a, b, theta, nearest, green, noise, saturation):
@@ -213,7 +233,8 @@ def fit_star(raw, x, y, a, b, theta, nearest, green, noise, saturation):
     shift = min(r/2, max(2.5, a))
     bounds = ([0.1, -shift, -shift, .35, .35, -.98, -1., -.15, -.15],
               [3.0, shift, shift, r/1.8, r/1.8, .98, 1., .15, .15])
-    opt = least_squares(lambda p: _gaussian(p, px, py) - z, p0, bounds=bounds,
+    opt = least_squares(lambda p: _gaussian(p, px, py) - z, p0,
+                        jac=lambda p: _gaussian_jacobian(p, px, py), bounds=bounds,
                         loss="soft_l1", f_scale=max(noise / amp, .03),
                         max_nfev=70, ftol=1e-5, xtol=1e-5, gtol=1e-5)
     if not opt.success or not np.isfinite(opt.x).all():
@@ -275,9 +296,11 @@ def measure(path: Path, config: Config | None = None, detail=False):
         m.height, m.width = raw.shape
         det = detection_image(raw, green)
         invalid = ~np.isfinite(det)
-        if invalid.mean() > .1:
+        invalid_count = np.count_nonzero(invalid)
+        if invalid_count / det.size > .1:
             raise ValueError("无效像素超过 10%，不能可靠测量")
-        det[invalid] = np.nanmedian(det[~invalid])
+        if invalid_count:
+            det[invalid] = np.nanmedian(det[~invalid])
         mesh = max(16, min(64, min(det.shape)//4))
         background = sep.Background(det, mask=invalid, bw=mesh, bh=mesh)
         m.background, m.noise = float(background.globalback), float(background.globalrms)
@@ -285,7 +308,8 @@ def measure(path: Path, config: Config | None = None, detail=False):
             m.status, m.note = "REVIEW", "背景噪声为零或无有效信号，请人工检查"
             return (m, stars) if detail else m
         background.subfrom(det)
-        rms = np.maximum(background.rms(), m.noise * .5)
+        rms = background.rms()
+        np.maximum(rms, m.noise * .5, out=rms)
         objects = sep.extract(det, config.threshold, err=rms, mask=invalid,
                               minarea=5, deblend_cont=.01)
         m.detected = len(objects)
@@ -421,8 +445,8 @@ def measure_file(path, config):
         return deferred_measurement(f'文件不可访问，保留原名：{exc}')
 
 
-def estimated_peak(files, cancel=None):
-    # Conservative per-worker estimate: interpreter + arrays and SEP workspaces.
+def estimated_peak(files, cancel=None, *, cfa="auto"):
+    # Budget for the interpreter, input arrays, detection buffers and SEP workspaces.
     # Inspect headers only, including the logical (decompressed) image dimensions.
     peak = 256 * MIB
     for path in files:
@@ -430,6 +454,7 @@ def estimated_peak(files, cancel=None):
         try:
             with fits.open(path, mode='readonly', memmap=False, lazy_load_hdus=True) as hdus:
                 pixels = 0
+                bytes_per_pixel = 80
                 for hdu in hdus:
                     if isinstance(hdu, (fits.PrimaryHDU, fits.ImageHDU, fits.CompImageHDU)):
                         header = hdu.header
@@ -437,10 +462,17 @@ def estimated_peak(files, cancel=None):
                                 for i in range(1, int(header.get('NAXIS', 0)) + 1)]
                         if len(dims) >= 2:
                             pixels = math.prod(dims)
+                            # Uncompressed 16-bit Bayer frames use quarter-resolution
+                            # detection buffers. Keep the wider budget for other inputs.
+                            if (hdu is hdus[0] and len(dims) == 2
+                                    and header.get("BITPIX") == 16
+                                    and not path.name.lower().endswith((".gz", ".fz"))
+                                    and bayer_pattern(header, cfa) in BAYER_PATTERNS):
+                                bytes_per_pixel = 40
                             # Same first image as read_image; do not scan through
                             # a gzip payload just to look for a subsequent HDU.
                             break
-                peak = max(peak, 256*MIB + pixels*80)
+                peak = max(peak, 256*MIB + pixels*bytes_per_pixel)
         except Exception:
             # Unknown/invalid headers must not lead to optimistic concurrency.
             try:
@@ -462,7 +494,7 @@ def analyze_folder(folder: Path, config: Config, preview=False, output: Path | N
         return None, []
     memory = available_memory()
     cpus = available_cpus()
-    peak = estimated_peak(files, cancel=cancel)
+    peak = estimated_peak(files, cancel=cancel, cfa=config.cfa)
     count = worker_limit(len(files), workers, peak, cpus=cpus, memory=memory,
                          profile=profile, memory_fraction=memory_fraction)
     check_cancel(cancel)

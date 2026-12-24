@@ -8,8 +8,8 @@ import numpy as np
 import pytest
 from astropy.io import fits
 
-from fits_quality import (Config, Measurement, analyze_folder, append_event, directory_lock,
-                          fingerprint, make_name, measure, read_image, undo_folder)
+from fits_quality import (Config, Measurement, _gaussian, _gaussian_jacobian, analyze_folder,
+                          append_event, directory_lock, fingerprint, make_name, measure, read_image, undo_folder)
 
 
 def star_field(sx=1.8, sy=None, theta=.37, cfa=False, seed=7):
@@ -31,6 +31,15 @@ def star_field(sx=1.8, sy=None, theta=.37, cfa=False, seed=7):
 def save(path, data, **header):
     fits.PrimaryHDU(data, fits.Header(header)).writeto(path)
     return path
+
+
+def test_gaussian_jacobian_matches_central_differences():
+    p = np.array([1.3, .24, -.37, 2.1, 1.3, -.45, .02, -.04, .09])
+    y, x = np.mgrid[-5:6, -5:6].reshape(2, -1)
+    step = 1e-6 * np.eye(len(p))
+    numeric = np.column_stack([(_gaussian(p + delta, x, y) - _gaussian(p - delta, x, y)) / 2e-6
+                               for delta in step])
+    np.testing.assert_allclose(_gaussian_jacobian(p, x, y), numeric, rtol=1e-6, atol=1e-9)
 
 
 @pytest.mark.parametrize('sx,sy', [(1.0, 1.0), (1.8, 1.8), (3., 3.), (5., 5.), (3.5, 1.2)])

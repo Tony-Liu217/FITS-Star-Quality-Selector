@@ -60,8 +60,8 @@ A Windows x64 tool for fast astrophotography FITS star-quality measurement (FWHM
 ## 下载与安装
 
 1. 前往 [GitHub 最新发行版](https://github.com/Tony-Liu217/FITS-Star-Quality-Selector/releases/latest)，按需二选一下载：
-   - **完整套装版（推荐新手）**：`FITS-Star-Quality-Selector_v2.11_win64_WithQuickLook_Bundle.zip` —— 内含纯主程序 ZIP + QuickLook 4.6.0 官方系统安装版（支持开机自启）+ 魔改 FITS 预览插件 `QuickDelete 1.3.1` + 简洁纯安装指南 PDF + 开源协议声明。
-   - **纯主程序版**：`FITS-Star-Quality-Selector_v2.11_win64_Standalone.zip` —— 仅含 `FITS星点筛选器.exe`、安装指南 PDF 与必要开源协议声明（适合已装好 QuickLook 或只需主程序的用户）。
+   - **完整套装版（推荐新手）**：`FITS-Star-Quality-Selector_v2.12_win64_WithQuickLook_Bundle.zip` —— 内含纯主程序 ZIP + QuickLook 4.6.0 官方系统安装版（支持开机自启）+ 魔改 FITS 预览插件 `QuickDelete 1.3.1` + 简洁纯安装指南 PDF + 开源协议声明。
+   - **纯主程序版**：`FITS-Star-Quality-Selector_v2.12_win64_Standalone.zip` —— 仅含 `FITS星点筛选器.exe`、安装指南 PDF 与必要开源协议声明（适合已装好 QuickLook 或只需主程序的用户）。
 2. 解压到任意本地目录，按包内《安装指南.pdf》步骤操作（纯主程序双击 `FITS星点筛选器.exe` 即可运行，无需安装 Python）。
 
 所有发行文件与主程序的 SHA-256 校验值见 Release 附件 `SHA256SUMS.txt` 及包内 `开源协议与版权声明/开源协议与免责声明.txt`。

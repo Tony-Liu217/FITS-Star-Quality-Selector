@@ -55,7 +55,7 @@
   colorlinks=true,
   urlcolor=teal,
   linkcolor=teal,
-  pdftitle={FITS 星点筛选器 v2.11 · 纯安装指南},
+  pdftitle={FITS 星点筛选器 v2.12 · 纯安装指南},
   pdfauthor={Tony-Liu217}
 }
 
@@ -66,7 +66,7 @@
 
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\fontsize{8.5}{10}\selectfont\color{textmuted}\textbf{FITS 星点筛选器 v2.11} · 安装指南}
+\fancyhead[L]{\fontsize{8.5}{10}\selectfont\color{textmuted}\textbf{FITS 星点筛选器 v2.12} · 安装指南}
 \fancyhead[R]{\fontsize{8.5}{10}\selectfont\color{textmuted}Windows x64 完整安装步骤}
 \fancyfoot[L]{\fontsize{8.5}{10}\selectfont\color{textmuted}完整使用教程与开源代码见 GitHub 仓库}
 \fancyfoot[R]{\fontsize{8.5}{10}\selectfont\color{textmuted}第 \thepage\ 页 / 共 \pageref{LastPage} 页}
@@ -116,9 +116,9 @@
 % 第 1 页：清单 + 第 1 步（主程序启动）
 % =========================================================================
 \begin{tikzpicture}
-  \node[fill=navy, rounded corners=6pt, minimum width=\textwidth, minimum height=2.55cm, anchor=north west, inner sep=0pt] (h) at (0,0) {};
+  \node[fill=navy, rounded corners=6pt, minimum width=\dimexpr\textwidth-0.5pt\relax, minimum height=2.78cm, anchor=north west, inner sep=0pt] (h) at (0,0) {};
   \fill[teal, rounded corners=2pt] ($(h.south west)$) rectangle ($(h.south east)+(0,0.14cm)$);
-  \node[anchor=north west, fill=teal, rounded corners=2.5pt, text=white, font=\bfseries\footnotesize, inner xsep=7pt, inner ysep=2.5pt] (t) at ($(h.north west)+(0.6cm,-0.38cm)$) {Windows x64 · 纯安装指南 · v2.11};
+  \node[anchor=north west, fill=teal, rounded corners=2.5pt, text=white, font=\bfseries\footnotesize, inner xsep=7pt, inner ysep=2.5pt] (t) at ($(h.north west)+(0.6cm,-0.38cm)$) {Windows x64 · 纯安装指南 · v2.12};
   \node[anchor=north west, text=white, font=\fontsize{19}{22}\selectfont\bfseries] (ti) at ($(t.south west)+(0,-0.22cm)$) {FITS 星点筛选器 + QuickLook 套装安装指南};
   \node[anchor=north west, text=white!85!teal, font=\small] at ($(ti.south west)+(0,-0.12cm)$) {按顺序 3 步完成安装：主程序解压即用 $\longrightarrow$ QuickLook 系统安装（开机自启） $\longrightarrow$ 空格装入魔改 FITS 插件};
 \end{tikzpicture}
@@ -130,17 +130,17 @@
 \footnotesize
 \renewcommand{\arraystretch}{1.28}
 \begin{tabularx}{\linewidth}{@{}l X@{}}
-  \textbf{\color{navy}01\_主程序\_FITS星点筛选器\_v2.11.zip} & 纯主程序压缩包（内含绿色单文件 \texttt{FITS星点筛选器.exe}，无需安装 Python）。\textit{若您下载的是「纯主程序版」，解压后仅包含此程序，完成第 1 步即可使用。} \\
+  \textbf{\color{navy}01\_主程序\_FITS星点筛选器\_v2.12.zip} & 纯主程序压缩包（内含绿色单文件 \texttt{FITS星点筛选器.exe}，无需安装 Python）。\textit{若您下载的是「纯主程序版」，解压后仅包含此程序，完成第 1 步即可使用。} \\
   \textbf{\color{navy}02\_QuickLook安装程序\_4.6.0.exe} & QuickLook 4.6.0 官方系统安装版，安装后支持「开机自启」，随时按空格键预览文件。 \\
   \textbf{\color{navy}03\_魔改FITS预览插件\_QuickDelete\_1.3.1.qlplugin} & 魔改 FITS 预览插件（自动拉伸 + 中文路径支持 + \textbf{预览时按 Delete 一键删废片}）。 \\
   \textbf{\color{navy}04\_开源协议与版权声明/} & 主程序（GPL-3.0）、QuickLook（GPL-3.0）、FITS 插件（LGPL-2.1）及第三方依赖声明。 \\
 \end{tabularx}
 \end{tcolorbox}
 
-\stephead{第 1 步}{解压并启动主程序（FITS 星点筛选器 v2.11）}
+\stephead{第 1 步}{解压并启动主程序（FITS 星点筛选器 v2.12）}
 
 \begin{enumerate}
-  \item 右键 \textbf{\texttt{01\_主程序\_FITS星点筛选器\_v2.11.zip}}，选择「\textbf{全部解压缩}」到任意普通文件夹（例如 \texttt{D:\textbackslash AstroTools\textbackslash}）。\textcolor{redaccent}{\textbf{请勿在压缩包预览窗口里直接双击 EXE！}}
+  \item 右键 \textbf{\texttt{01\_主程序\_FITS星点筛选器\_v2.12.zip}}，选择「\textbf{全部解压缩}」。将文件解压到本地文件夹，例如 \texttt{D:\textbackslash AstroTools\textbackslash}。\textcolor{redaccent}{\textbf{请勿在压缩包预览窗口里直接双击 EXE！}}
   \item 打开解压后的文件夹，直接双击 \textbf{\texttt{FITS星点筛选器.exe}} 即可启动，无需安装 Python 或配置显卡驱动。
 \end{enumerate}
 
@@ -157,7 +157,7 @@
   attach boxed title to bottom center,
   boxed title style={colback=slatebg, colframe=bordergray, boxrule=0.5pt, arc=3pt, top=1.5pt, bottom=1.5pt, left=8pt, right=8pt},
   fonttitle=\footnotesize\color{textmuted},
-  title={出现此界面即表示主程序运行正常（点击「选择文件夹…」选中照片目录即可开始筛选）}
+  title={主界面示意。点击「选择文件夹…」选中照片目录后即可开始筛选。}
 ]
   \centering
   \includegraphics[width=0.71\textwidth]{01_analysis_settings.png}

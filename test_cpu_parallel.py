@@ -195,6 +195,20 @@ def test_header_memory_estimate_compressed_and_rgb(tmp_path):
     assert fq.estimated_peak([rgb]) > fq.estimated_peak([mono])
 
 
+def test_bayer_memory_estimate_keeps_larger_budget_for_other_paths(tmp_path):
+    from astropy.io import fits
+    import numpy as np
+    data = star_field().astype(np.uint16)
+    header = fits.Header({'BAYERPAT': 'RGGB'})
+    bayer = tmp_path / 'bayer.fits'
+    fits.PrimaryHDU(data, header=header).writeto(bayer)
+    compressed = tmp_path / 'bayer.fits.fz'
+    fits.HDUList([fits.PrimaryHDU(), fits.CompImageHDU(data, header=header)]).writeto(compressed)
+    assert fq.estimated_peak([bayer]) == 256*cpu.MIB + 40*data.size
+    assert fq.estimated_peak([bayer], cfa='none') == 256*cpu.MIB + 80*data.size
+    assert fq.estimated_peak([bayer, compressed]) == 256*cpu.MIB + 80*data.size
+
+
 @pytest.mark.parametrize('profile,requested,ram_fraction,expected', [
     ('balanced', 0, .5, 8),
     ('performance', 0, .5, 24),
